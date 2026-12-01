@@ -1,0 +1,81 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { F } from "/$bunfs/root/chunk-j1694q4f.js";
+import { W } from "/$bunfs/root/chunk-tjgnfdgt.js";
+class e {
+  claudeTempDir = void 0;
+  childProcessTmpDir = void 0;
+  bundledSkillsRoot = void 0;
+  scratchpadDirBySessionId = new Map();
+  resolvedWorkingDirPaths = new Map();
+  workingDirPathsHeldAsNamed = new Set();
+  pinnedWorkingDirPaths = new Set();
+  agentWorktreeRuleFolderPaths = new Map();
+  launchRootsAsFirstResolved = new Map();
+  relativeRuleFolderPaths = new Map();
+  ownPatternCounts = new WeakMap();
+  relativeRuleRootsSwitch = void 0;
+  compiledPatternsByRules = new WeakMap();
+  compiledAheadByRules = new WeakMap();
+  physicalTwinsByPattern = new Map();
+  composedRepoRules = {};
+  repoReadBlockSeen = !1;
+  reportedGiveUps = new Set();
+  reportedSecondRootMountMatches = new Set();
+  reportedSecondRootMountFlagThrow = !1;
+  eventsLoggedOnce = new Set();
+  trustedSymlinkEquivalences = void 0;
+  userSkillsBaseSpellingsFolded = void 0;
+  resolvedSandboxConfigPaths = new Map();
+  resolvedSandboxDenyPaths = new Map();
+  judgedRootPaths = new Map();
+  judgedBeforeSettle = new Set();
+  judgedByAWalkThatGaveUp = new Set();
+  canonicalHomedirByHome = new Map();
+  foldedSegmentsBySpelling = new Map();
+  settingsFileLinks = void 0;
+  desktopHelperRunLook = void 0;
+  reset() {
+    delete this.composedRepoRules.native,
+      delete this.composedRepoRules.upload,
+      (this.repoReadBlockSeen = !1),
+      (this.claudeTempDir = void 0),
+      (this.childProcessTmpDir = void 0),
+      (this.bundledSkillsRoot = void 0),
+      this.scratchpadDirBySessionId.clear(),
+      this.resolvedWorkingDirPaths.clear(),
+      this.workingDirPathsHeldAsNamed.clear(),
+      this.pinnedWorkingDirPaths.clear(),
+      this.agentWorktreeRuleFolderPaths.clear(),
+      this.launchRootsAsFirstResolved.clear(),
+      this.relativeRuleFolderPaths.clear(),
+      this.relativeRuleRootsSwitch?.unfollow(),
+      (this.relativeRuleRootsSwitch = void 0),
+      (this.trustedSymlinkEquivalences = void 0),
+      (this.userSkillsBaseSpellingsFolded = void 0),
+      this.resolvedSandboxConfigPaths.clear(),
+      this.resolvedSandboxDenyPaths.clear(),
+      this.judgedRootPaths.clear(),
+      this.judgedBeforeSettle.clear(),
+      this.judgedByAWalkThatGaveUp.clear(),
+      this.canonicalHomedirByHome.clear(),
+      this.foldedSegmentsBySpelling.clear(),
+      this.physicalTwinsByPattern.clear(),
+      this.reportedGiveUps.clear(),
+      this.reportedSecondRootMountMatches.clear(),
+      (this.reportedSecondRootMountFlagThrow = !1),
+      this.eventsLoggedOnce.clear(),
+      (this.settingsFileLinks = void 0),
+      (this.desktopHelperRunLook = void 0);
+  }
+}
+var n = new W(() => new e());
+function Cy() {
+  return n.of(F().host);
+}
+function Z9s() {
+  return F().host.clock;
+}
+export { Cy, Z9s };

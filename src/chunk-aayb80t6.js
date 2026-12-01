@@ -1,0 +1,13 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { S } from "/$bunfs/root/chunk-jcvt2azr.js";
+function Ogi() {
+  try {
+    return S("tengu_violin_tip", !1) === !0;
+  } catch {
+    return !1;
+  }
+}
+export { Ogi };

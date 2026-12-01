@@ -1,0 +1,256 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { ue } from "/$bunfs/root/chunk-rvqzspvp.js";
+import { t } from "/$bunfs/root/chunk-j2pvqqjj.js";
+import { gt } from "/$bunfs/root/chunk-hn14mg5e.js";
+import { qat, iw, rp, Slt, kn, Ov, mye, hb } from "/$bunfs/root/chunk-jcvt2azr.js";
+import { HI } from "/$bunfs/root/chunk-t2kcr1s0.js";
+import { PN, Ast } from "/$bunfs/root/chunk-6qrk6a8t.js";
+async function gBi(d) {
+  let r = Ov();
+  if (r?.accountUuid)
+    return { accountUuid: r.accountUuid, organizationUuid: r.organizationUuid || void 0 };
+  if (!Ast() || gt()) return;
+  let c = d(),
+    o = c === void 0 ? void 0 : await pVn(c);
+  if (o === void 0)
+    t(
+      "[bridge:owner-pin] daemon owner not declared: no bootstrap stamp, and the daemon credential is absent or was not attributed by the server in time \u2014 spawned sessions run the unverified inbox path",
+      { level: "warn" },
+    );
+  return o;
+}
+var V = 1000,
+  I = 300000,
+  C = 15000,
+  N = 4,
+  cvr = 1e4,
+  H = 3000;
+async function jRo(d) {
+  return HI() === void 0 && PN() && (await iw(d)) === "store";
+}
+async function Hbl(d) {
+  return (await yBi(d)).pin;
+}
+async function yBi({ getAccessToken: d, storageV5: r, credentials: c, presetOwner: o }) {
+  let k = d();
+  if (k === void 0) return { pin: void 0, reason: "no_token" };
+  if (!Ast() || gt()) return { pin: void 0, reason: "disabled" };
+  if (o === void 0 && !(await jRo(c))) return { pin: void 0, reason: "not_store_login" };
+  let _ = await hb(r),
+    i,
+    s = k,
+    a = !1;
+  if (o !== void 0) {
+    i = { accountUuid: o.accountUuid, organizationUuid: o.organizationUuid || void 0 };
+    let e = (await A(k)) ? "unknown" : await D(k);
+    if (e === "foreign") return { pin: void 0, reason: "not_owner" };
+    if (e === "unknown" && !u(_)) return { pin: void 0, reason: "unresolved" };
+  } else {
+    if (!_?.accountUuid) return { pin: void 0, reason: "no_identity" };
+    i = { accountUuid: _.accountUuid, organizationUuid: _.organizationUuid || void 0 };
+  }
+  let R = o === void 0 ? Ov() : void 0;
+  if (R !== void 0 && !v(R) && !(await x()))
+    return (
+      t(
+        "[bridge:owner-pin] identity sources disagree and the credential could not be validated \u2014 session runs unpinned",
+      ),
+      { pin: void 0, reason: "unresolved" }
+    );
+  let f,
+    l,
+    P = 0,
+    O = "unchanged",
+    g = 0,
+    w,
+    p,
+    h,
+    E = N;
+  function u(e) {
+    return (
+      e !== void 0 &&
+      Boolean(e.accountUuid) &&
+      e.accountUuid === i.accountUuid &&
+      (!e.organizationUuid || !i.organizationUuid || e.organizationUuid === i.organizationUuid)
+    );
+  }
+  function v(e) {
+    if (!u(e)) return !1;
+    return (
+      (i = {
+        accountUuid: i.accountUuid,
+        organizationUuid: i.organizationUuid ?? (e.organizationUuid || void 0),
+      }),
+      (a = !0),
+      !0
+    );
+  }
+  async function x() {
+    let e = await pVn(s);
+    if (e === void 0) return !1;
+    return ((i = e), (a = !0), !0);
+  }
+  async function D(e) {
+    let n = await pVn(e);
+    if (n === void 0) return "unknown";
+    if (!u(n)) return "foreign";
+    return (
+      (i = {
+        accountUuid: i.accountUuid,
+        organizationUuid: i.organizationUuid ?? n.organizationUuid,
+      }),
+      (s = e),
+      (a = !0),
+      "owner"
+    );
+  }
+  async function A(e) {
+    let n = await rp(c).catch(() => null);
+    return n?.accessToken === e && n.expiresAt !== null && n.expiresAt <= Date.now();
+  }
+  function z() {
+    if (!a && o !== void 0) return !0;
+    if (!a) {
+      let n = Ov();
+      if (n !== void 0 && !v(n)) return !0;
+    }
+    let e = kn();
+    return Boolean(e?.accountUuid) && !u(e);
+  }
+  function T(e) {
+    if (((P = Date.now() + e), (E = N), e > 0)) (O = "unchanged"), (g = Date.now() + cvr);
+  }
+  function m(e) {
+    if (((P = Date.now() + C), e === "inconclusive")) (O = e), (g = Date.now() + cvr);
+    if (w === void 0 || h !== void 0 || E === 0) return e;
+    return (
+      E--,
+      (h = setTimeout(() => {
+        h = void 0;
+        try {
+          if (z()) w?.();
+        } catch {}
+      }, C)),
+      e
+    );
+  }
+  async function F(e) {
+    if (l !== void 0) await l;
+    let n = void 0;
+    if (!a && o !== void 0) {
+      if (
+        ((n = await Slt(r, c).catch(() => {
+          return;
+        })),
+        n === void 0)
+      )
+        return m("inconclusive");
+      let y = (await A(n.accessToken)) ? "unknown" : await D(n.accessToken);
+      if (y === "foreign") return (T(0), "changed");
+      if (y === "unknown") return m(u(n) ? "unchanged" : "inconclusive");
+    } else if (!a) {
+      let y = Ov();
+      if (!(y !== void 0 && v(y)) && !(await x())) return m("inconclusive");
+    }
+    if (
+      ((n ??= await Slt(r, c).catch(() => {
+        return;
+      })),
+      !n?.accountUuid)
+    )
+      return m(e ? "inconclusive" : "unchanged");
+    let b = u(n);
+    if (n.accessToken === s) return (T(b ? C : I), "unchanged");
+    let U = (await A(n.accessToken)) ? void 0 : await pVn(n.accessToken);
+    if (U === void 0) return m("inconclusive");
+    if (u(U))
+      return (
+        t(
+          "[bridge:owner-pin] the server attributes the rotated credential to the owner \u2014 re-baselining",
+        ),
+        (i = {
+          accountUuid: i.accountUuid,
+          organizationUuid: i.organizationUuid ?? U.organizationUuid,
+        }),
+        (s = n.accessToken),
+        T(b ? C : I),
+        "unchanged"
+      );
+    return (T(0), "changed");
+  }
+  function B() {
+    let e = g - Date.now();
+    return e > 0 && e <= cvr;
+  }
+  let S = {
+    identityLooksChanged: z,
+    confirmChanged(e) {
+      if (e?.fresh) {
+        g = 0;
+        let n = f;
+        if (n !== void 0) return n.then(() => S.confirmChanged({ fresh: !0 }));
+      } else if (f === void 0 && B()) return Promise.resolve(O);
+      return (
+        (f ??= F(e?.fresh === !0).finally(() => {
+          f = void 0;
+        })),
+        f
+      );
+    },
+    confirmedUnchangedRecently() {
+      return f === void 0 && O === "unchanged" && B();
+    },
+    noteAcceptedToken(e) {
+      let n = e !== s;
+      if (((s = e), (g = 0), !n || l !== void 0 || !Ast())) return;
+      l = hb(r)
+        .then(async (b) => {
+          if (!b?.accountUuid || u(b)) return;
+          let U = await x();
+          t(
+            U
+              ? "[bridge:owner-pin] request accepted while the identity file names another account \u2014 re-pinned to the tenant the server attributes the credential to"
+              : "[bridge:owner-pin] request accepted while the identity file names another account, but the credential could not be attributed \u2014 keeping the pinned owner",
+          );
+        })
+        .finally(() => {
+          l = void 0;
+        });
+    },
+    ownerToken: () => s,
+    ownerVerified: () => a,
+    subscribe(e) {
+      w = e;
+      let n = mye(() => {
+        try {
+          if (Date.now() < P || !z()) return;
+        } catch {
+          return;
+        }
+        clearTimeout(p),
+          (p = setTimeout(() => {
+            (p = void 0), w?.();
+          }, V));
+      });
+      return () => {
+        (w = void 0), clearTimeout(p), (p = void 0), clearTimeout(h), (h = void 0), n();
+      };
+    },
+  };
+  return { pin: S };
+}
+async function pVn(d) {
+  let r = await ue(
+    qat(d).catch(() => {
+      return;
+    }),
+    H,
+  );
+  return r?.account_uuid
+    ? { accountUuid: r.account_uuid, organizationUuid: r.organization_uuid || void 0 }
+    : void 0;
+}
+export { gBi, cvr, jRo, Hbl, yBi, pVn };

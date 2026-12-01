@@ -1,0 +1,190 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { kt } from "/$bunfs/root/chunk-qyrs4ab4.js";
+import { Ee } from "/$bunfs/root/chunk-zm5xdeg3.js";
+import { L } from "/$bunfs/root/chunk-adgb9anm.js";
+var h = 2000,
+  m =
+    /^(?!-|\/\/)(?!.*(?:^|\/)(?:proc|sys|dev|etc|private)(?:\/|$))(?!.*(?:^|\/)\.(?!\.?(?:\/|$)))[\w./-]{1,64}$/i,
+  A =
+    /[A-Za-z0-9]{20,}|sk-|ghp_|gho_|xox|AKIA|eyJ|memory|secret|credential|token|passw|api.?key|id_rsa|id_dsa|id_ed25519|id_ecdsa|_netrc|private.?key|signing.?key|passphrase|cookie|^\/(?:private\/)?etc(?:\/|$)|~\d|\.(?:pem|key|p12|pfx|jks|ppk|env|keychain)(?:[._-]|$)/i,
+  a =
+    /^~|(?:^|\/)\.{1,2}(?:\/|$)|\/\/|^\/$|^\/(?:home|users|root|opt|mnt|media|volumes)(?:\/[^/]*)?\/?$|^\/(?:etc|var|private|tmp|srv|run|usr|boot|library|system)(?:\/|$)|^\/(?:[^/]+\/)*(?:home|users)\/[^/]+\/(?:library|appdata)\.*(?:\/|$)/i,
+  _ = { grep: /^-[nilHwscrEF]+$/, rg: /^-[nilHwsc]+$/ },
+  E = /^-[ABCm]\d*$/,
+  w =
+    /^--(?:include|exclude)=\*\.(?:py|ts|tsx|js|jsx|go|rb|rs|java|c|h|cpp|md|json|ya?ml|toml|txt|css|html)$/,
+  p = /^-[adlhtrS1]+$/,
+  v = /^\d+(?:,(?:\d+|\$))?p$/,
+  x =
+    /^(?:(?:npm|pnpm|yarn|bun) (?:run )?test|vitest run|jest|pytest|python3? -m pytest|go test|cargo test)(?: |$)/,
+  R = new Set(["--", "-q", "-v", "-x"]),
+  k = /^(?:(?:head|tail)(?: -n \d+| -\d+)?|wc -l|sort(?: -[nr]+)?|uniq(?: -c)?)$/,
+  T = /^(?:echo(?: [\w./:=-]+)*|pwd)$/;
+function o(e) {
+  return e !== void 0 && m.test(e) && !A.test(e);
+}
+function l(e, t) {
+  let r = e.filter((i) => !t.test(i));
+  return r.length === 1 && o(r[0]) ? r[0] : void 0;
+}
+function b(e, t) {
+  let r = [];
+  for (let i = 0; i < t.length; i++) {
+    let n = L(t, i);
+    if (n === "-n") {
+      if (e !== "cat" && !/^-?\d+$/.test(t[++i] ?? "")) return;
+    } else if (!/^-\d+$/.test(n)) r.push(n);
+  }
+  return r.length === 1 && o(r[0]) ? r[0] : void 0;
+}
+function H(e, t) {
+  let r = [];
+  for (let f = 0; f < t.length; f++) {
+    let s = L(t, f);
+    if (w.test(s) || _[e].test(s)) continue;
+    if (E.test(s)) {
+      if (!/\d$/.test(s)) {
+        if ((f++, !/^\d+$/.test(t[f] ?? ""))) return;
+      }
+    } else if (s.startsWith("-")) return;
+    else r.push(s);
+  }
+  let [i, n, d] = r;
+  return i === void 0 || d !== void 0 ? void 0 : [i, n];
+}
+function y(e) {
+  let t = e.replace(/ 2>(?:\/dev\/null|&1)$/, "");
+  if (T.test(t)) return "";
+  let r = /^cd (\S+)$/.exec(t)?.[1];
+  if (r !== void 0) return o(r) && !a.test(r) ? "" : void 0;
+  let i = x.exec(t)?.[0];
+  if (i !== void 0)
+    return t
+      .slice(i.length)
+      .split(" ")
+      .every(
+        (u) =>
+          u === "" ||
+          R.has(u) ||
+          (o(u.replace(/\/\.\.\.$/, "")) &&
+            !u.startsWith("/") &&
+            !u.replace(/\/\.\.\.$/, "").includes("..")),
+      )
+      ? "Run tests"
+      : void 0;
+  let [n, ...d] = t.split(/ +/);
+  if (n === "cat" || n === "head" || n === "tail" || n === "wc") {
+    let s = n === "wc" ? l(d, /^-[lcw]+$/) : b(n, d);
+    return s && `Read ${s}`;
+  }
+  if (n === "sed") {
+    let s = d[0] === "-n" && v.test(d[1] ?? "") ? l(d.slice(2), /^$/) : void 0;
+    return s && `Read ${s}`;
+  }
+  if (n === "ls") {
+    if (d.every((u) => p.test(u))) return "List files";
+    let s = l(d, p);
+    return s && `List ${s}`;
+  }
+  if (n === "grep" || n === "rg") {
+    let s = H(n, d);
+    if (
+      s === void 0 ||
+      ((n === "rg" || d.some((u) => /^-[^-]*[rR]/.test(u))) && a.test(s[1] ?? "")) ||
+      !o(s[0]) ||
+      (s[1] !== void 0 && !o(s[1]))
+    )
+      return;
+    return s[1] === void 0 ? `Search for ${s[0]}` : `Search for ${s[0]} in ${s[1]}`;
+  }
+  if (/^git status(?: -s| -sb| --short)?$/.test(t)) return "Check for changes";
+  let f = /^git diff(?: --stat| --cached| --staged| --name-only)*(?: (\S+))?$/.exec(t);
+  if (f !== null) return f[1] === void 0 || o(f[1]) ? "Read the diff" : void 0;
+  if (/^git log(?: --oneline| -\d+| --stat)*$/.test(t)) return "Read the commit history";
+  return;
+}
+function g(e) {
+  return e.charAt(0).toLowerCase() + e.slice(1);
+}
+function S(e) {
+  let t = e.filter((n, d) => e.indexOf(n) === d),
+    [r, i] = t;
+  if (r === void 0 || i === void 0) return r;
+  return t.length === 2 ? `${r} and ${g(i)}` : `${r}, ${g(i)}, and ${t.length - 2} more`;
+}
+function N(e) {
+  if (
+    typeof e !== "string" ||
+    e.length > h ||
+    /[^ -~]/.test(e) ||
+    /[`$\\()'"<{}]/.test(e) ||
+    e.includes("||")
+  )
+    return;
+  let t = [];
+  for (let r of e.trim().split(/ *(?:;|&&) */)) {
+    let [i, ...n] = r.split(/ *\| */);
+    if (i === void 0 || /[>&]/.test(r.replace(/ 2>(?:\/dev\/null|&1)(?= |$)/g, ""))) return;
+    if (n.some((f) => !k.test(f))) return;
+    let d = y(i);
+    if (d === void 0) return;
+    if (d !== "") t.push(d);
+  }
+  return S(t);
+}
+var O = /^(?![\\/])(?!.*(?:^|[\\/])\.)(?!.*\.(?:[\\/]|$))[\w./\\-]+$/;
+function c(e) {
+  if (e === void 0 || !O.test(e)) return;
+  let t = e.replace(/\\/g, "/");
+  return o(t) ? t : void 0;
+}
+function C(e) {
+  let [t = "", ...r] = e.trim().split(/ +/),
+    i = r.filter((n) => !/^-(?:path|file|directory|name|raw)$/i.test(n));
+  if (/^(?:get-location|gl|pwd)$/i.test(t) && r.length === 0) return "";
+  if (/^test-path$/i.test(t)) return i.length === 1 && c(i[0]) ? "" : void 0;
+  if (/^(?:select-string|sls)$/i.test(t)) {
+    let n = r.filter((u) => !/^-(?:pattern|path)$/i.test(u)),
+      [d, f] = n,
+      s = c(f);
+    return n.length === 2 && o(d) && s ? `Search for ${d} in ${s}` : void 0;
+  }
+  if (/^(?:get-childitem|gci|dir|ls)$/i.test(t)) {
+    if (i.length === 0) return "List files";
+    let n = i.length === 1 ? c(i[0]) : void 0;
+    return n && `List ${n}`;
+  }
+  if (/^(?:get-content|gc|cat|type)$/i.test(t)) {
+    let n = i.length === 1 ? c(i[0]) : void 0;
+    return n && `Read ${n}`;
+  }
+  if (/^(?:git|npm|pnpm|yarn|bun|vitest|jest|pytest|python3?|go|cargo)$/i.test(t)) return y(e);
+  return;
+}
+function F(e) {
+  if (typeof e !== "string" || e.length > h || /[^\w .:;/\\-]/.test(e)) return;
+  let t = [];
+  for (let r of e.trim().split(/ *; */)) {
+    let i = C(r);
+    if (i === void 0) return;
+    if (i !== "") t.push(i);
+  }
+  return S(t);
+}
+function Pys(e) {
+  return typeof e === "string" && /(?:^|;|&&) *cd /.test(e) ? void 0 : N(e);
+}
+function hko(e, t) {
+  switch (e) {
+    case Ee:
+      return Pys(t);
+    case kt:
+      return F(t);
+    default:
+      return;
+  }
+}
+export { Pys, hko };

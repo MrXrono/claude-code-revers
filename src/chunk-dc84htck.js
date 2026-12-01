@@ -1,0 +1,64 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { wi, G } from "/$bunfs/root/chunk-rvqzspvp.js";
+import { c, a } from "/$bunfs/root/chunk-a897rq0n.js";
+import { ta } from "/$bunfs/root/chunk-62pqsh4y.js";
+var i = 1000,
+  r = 30000,
+  s = 600000,
+  n = 8;
+function hkl(t) {
+  ta().chatTabGroupTitleAsks = {
+    read: t,
+    askedOnce: !1,
+    asksWithNoName: 0,
+    serverGaveName: !1,
+    nextAskAt: 0,
+    stopped: !1,
+    inFlight: void 0,
+  };
+}
+async function e1i() {
+  let t = ta().chatTabGroupTitleAsks;
+  if (!t || t.stopped) return;
+  let o = !t.askedOnce;
+  if (((t.askedOnce = !0), t.inFlight === void 0 && wi.monotonicNow() >= t.nextAskAt))
+    t.inFlight = t
+      .read()
+      .catch(() => ({ kind: "ask_again", askAgainAfterMs: r }))
+      .then((e) => {
+        (t.inFlight = void 0), p(e);
+      });
+  if (o && t.inFlight) {
+    let e = new AbortController();
+    await Promise.race([t.inFlight, G(i, e.signal)]), e.abort();
+  }
+}
+function p(t) {
+  let o = ta(),
+    e = o.chatTabGroupTitleAsks;
+  if (!e) return;
+  if (t.kind === "stop") {
+    (e.stopped = !0), (o.chromeTabGroupTitle = void 0), a("chrome_tab_group_title_ask", "stopped");
+    return;
+  }
+  if (t.kind === "named") o.chromeTabGroupTitle = t.title;
+  if (e.serverGaveName) {
+    e.stopped = !0;
+    return;
+  }
+  if (t.kind === "named") {
+    (e.serverGaveName = !0),
+      (e.nextAskAt = wi.monotonicNow() + t.askAgainAfterMs),
+      c("chrome_tab_group_title_ask");
+    return;
+  }
+  if ((e.asksWithNoName++, e.asksWithNoName >= n)) {
+    (e.stopped = !0), a("chrome_tab_group_title_ask", "ask_limit_reached");
+    return;
+  }
+  e.nextAskAt = wi.monotonicNow() + Math.min(t.askAgainAfterMs * 2 ** (e.asksWithNoName - 1), s);
+}
+export { hkl, e1i };

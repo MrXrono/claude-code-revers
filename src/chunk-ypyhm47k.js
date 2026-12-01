@@ -1,0 +1,595 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import "/$bunfs/root/chunk-09sg9z2y.js";
+import "/$bunfs/root/chunk-22xnp11n.js";
+import "/$bunfs/root/chunk-43ad939j.js";
+import "/$bunfs/root/chunk-rp9hb2e8.js";
+import { Kti, glo, Vti } from "/$bunfs/root/chunk-t4e3ct0t.js";
+import "/$bunfs/root/chunk-dbp7h2th.js";
+import "/$bunfs/root/chunk-592bdwx6.js";
+import "/$bunfs/root/chunk-5pjhcf5r.js";
+import "/$bunfs/root/chunk-cvwep0y9.js";
+import "/$bunfs/root/chunk-dt7n91yb.js";
+import { K } from "/$bunfs/root/chunk-j1694q4f.js";
+import "/$bunfs/root/chunk-tvdv4xj0.js";
+import "/$bunfs/root/chunk-8q86f8bc.js";
+import "/$bunfs/root/chunk-xjthbgqx.js";
+import "/$bunfs/root/chunk-m8fd4txa.js";
+import { ue } from "/$bunfs/root/chunk-rvqzspvp.js";
+import "/$bunfs/root/chunk-2k2hej3w.js";
+import "/$bunfs/root/chunk-8e8ebty4.js";
+import { t, ts } from "/$bunfs/root/chunk-j2pvqqjj.js";
+import "/$bunfs/root/chunk-q53r2f9y.js";
+import "/$bunfs/root/chunk-6w9kfknr.js";
+import "/$bunfs/root/chunk-rg4cpfa7.js";
+import "/$bunfs/root/chunk-ed1s0yr4.js";
+import { da, Hoe } from "/$bunfs/root/chunk-8tzrs4fz.js";
+import "/$bunfs/root/chunk-43b9tehq.js";
+import "/$bunfs/root/chunk-at5h8wd2.js";
+import "/$bunfs/root/chunk-9vsf23pf.js";
+import "/$bunfs/root/chunk-2f28sjd2.js";
+import "/$bunfs/root/chunk-hh04f5zh.js";
+import { PRe, g0t } from "/$bunfs/root/chunk-nmxv13n0.js";
+import { Oar, Iar } from "/$bunfs/root/chunk-6me9yfxv.js";
+import { Aqe } from "/$bunfs/root/chunk-123bzdsd.js";
+import "/$bunfs/root/chunk-zjnscmz0.js";
+import "/$bunfs/root/chunk-gmhbw3vw.js";
+import { U } from "/$bunfs/root/chunk-g9vxew3r.js";
+var te = 65536,
+  oe = 600,
+  Z = 200,
+  re = 5000,
+  ae = 300000;
+function ee(o) {
+  return Math.min(600, Math.max(5, Math.round(o ?? 60)));
+}
+function ne(o, u) {
+  if (o === void 0) return "unknown_template";
+  if (!o.digests.some((y) => y.sha256 === u.digest)) return "version_mismatch";
+  if (u.event !== o.event || !PRe(u.event)) return "event_not_allowed";
+  return "awaiting_upload";
+}
+function we(o) {
+  let u = null,
+    y = new Map(),
+    R = new Map();
+  o.registry.onLeaseExpired((i) => o.forwarder.removeForOwner(i.instanceId));
+  let S = () =>
+      o.policy.pluginOnly() ||
+      o.policy.customizationDisabled() ||
+      o.policy.managedOnly() ||
+      o.policy.allDisabled(),
+    D = () => {
+      let i = o.registry.current();
+      if (i !== null)
+        o.forwarder.removeForOwner(i.instanceId), o.templateRunner.remove(i.instanceId);
+      o.registry.clear(), R.clear(), o.templates.clear();
+    },
+    O = async () => {
+      let i = u !== null && !u.settled;
+      if (u === null || u.settled) {
+        let c = { promise: o.readAccountFlags(), startedAt: o.now(), settled: !1 };
+        c.promise.then(
+          () => (c.settled = !0),
+          () => (c.settled = !0),
+        ),
+          (u = c);
+      }
+      let s = u,
+        r = o.now(),
+        l = Math.max(0, o.flagWaitCapMs - (r - s.startedAt));
+      return {
+        state:
+          (await ue(
+            s.promise.then(
+              (c) => (c ? "on" : "off"),
+              () => "pending",
+            ),
+            l,
+          )) ?? "pending",
+        waitMs: o.now() - r,
+        shared: i,
+      };
+    },
+    A = async () => {
+      let i = { flagWaitMs: 0, sharedFlagRead: !1 };
+      if (S())
+        return (
+          D(),
+          { ok: !1, error: "hook_forwarding_disabled: policy", outcome: "disabled_policy", ...i }
+        );
+      let s = await O(),
+        r = { flagWaitMs: s.waitMs, sharedFlagRead: s.shared };
+      if (s.state === "pending")
+        return {
+          ok: !1,
+          error: "hook_forwarding_not_ready: feature flags not yet available; retry",
+          outcome: "not_ready",
+          ...r,
+        };
+      if (s.state === "off")
+        return (
+          D(),
+          {
+            ok: !1,
+            error: "hook_forwarding_disabled: flag_off",
+            outcome: "disabled_flag_off",
+            ...r,
+          }
+        );
+      if (S())
+        return (
+          D(),
+          { ok: !1, error: "hook_forwarding_disabled: policy", outcome: "disabled_policy", ...r }
+        );
+      return { ok: !0, ...r };
+    },
+    P = async (i) => {
+      let s = { flagWaitMs: 0, sharedFlagRead: !1 };
+      if (ts(i).length > te)
+        return {
+          ok: !1,
+          error: "invalid_registration: request larger than 64 KiB",
+          outcome: "invalid",
+          ...s,
+        };
+      let r = Kti().safeParse(i.request);
+      if (!r.success)
+        return {
+          ok: !1,
+          error: `invalid_registration: ${da(r.error.issues[0]?.message ?? "malformed", { maxCodeUnits: Z })}`,
+          outcome: "invalid",
+          ...s,
+        };
+      if (r.data.worker_epoch !== void 0 && r.data.worker_epoch !== o.workerEpoch)
+        return {
+          ok: !1,
+          error: `stale_worker_epoch: worker epoch is ${o.workerEpoch}`,
+          outcome: "stale_epoch",
+          ...s,
+        };
+      let l = await A();
+      return l.ok
+        ? { ok: !0, parsed: r.data, flagWaitMs: l.flagWaitMs, sharedFlagRead: l.sharedFlagRead }
+        : l;
+    },
+    x = async (i) => {
+      let s = await P(i);
+      if (!s.ok)
+        return (
+          o.telemetry.register({
+            outcome: s.outcome,
+            accepted: 0,
+            ignored: 0,
+            templatesAwaitingUpload: 0,
+            templatesRefused: 0,
+            flagWaitMs: s.flagWaitMs,
+            sharedFlagRead: s.sharedFlagRead,
+          }),
+          { kind: "error", error: s.error }
+        );
+      let r = s.parsed,
+        l = o.projectRoot(),
+        g = o.cwd(),
+        c = glo().safeParse({
+          status: "unregistered",
+          project_dir: l,
+          cwd: g,
+          worker_epoch: o.workerEpoch,
+        }).success,
+        m = { project_dir: l, cwd: c ? g : l, worker_epoch: o.workerEpoch },
+        d = (e, n) => {
+          if (o.registry.removeOwner(r.instance_id))
+            o.forwarder.removeForOwner(r.instance_id), o.templateRunner.remove(r.instance_id);
+          return (
+            R.delete(r.instance_id),
+            o.telemetry.register({
+              outcome: "unregistered",
+              accepted: 0,
+              ignored: e.length,
+              templatesAwaitingUpload: 0,
+              templatesRefused: n.length,
+              flagWaitMs: s.flagWaitMs,
+              sharedFlagRead: s.sharedFlagRead,
+            }),
+            {
+              kind: "success",
+              response: {
+                status: "unregistered",
+                ...m,
+                ...(e.length > 0 && { ignored_ids: e.slice(0, 128) }),
+                ...(n.length > 0 && { templates: [...n] }),
+              },
+            }
+          );
+        };
+      if (r.hooks.length === 0 && r.templates.length === 0) return d([], []);
+      let _ = [],
+        h = [],
+        W = new Set();
+      for (let e of r.hooks) {
+        let n = Aqe(e.id),
+          p = e.matcher === void 0 || e.matcher === "" || e.matcher === "*" || g0t.test(e.matcher),
+          C = W.has(e.id);
+        if (
+          (W.add(e.id),
+          C ||
+            n === null ||
+            n.instanceId !== r.instance_id ||
+            n.event !== e.event ||
+            !PRe(e.event) ||
+            !p)
+        ) {
+          h.push(e.id);
+          continue;
+        }
+        _.push({
+          id: e.id,
+          event: e.event,
+          ...(e.matcher !== void 0 &&
+            e.matcher !== "" &&
+            e.matcher !== "*" && { matcher: e.matcher }),
+          kind: e.kind,
+          ...(e.timeout_s !== void 0 && { timeoutS: e.timeout_s }),
+          source: e.source,
+          hasCondition: e.has_condition === !0,
+          targetPinned: e.target_pinned === !0,
+        });
+      }
+      let f = {},
+        H = new Map(),
+        k = new Map(),
+        b = new Set(),
+        a = R.get(r.instance_id) ?? new Map(),
+        w = new Map(),
+        M = (e) => {
+          let n = a.get(e);
+          if (n === void 0) return !1;
+          return (
+            H.set(n.matcher, e),
+            (f[n.event] = [...(f[n.event] ?? []), n.matcher]),
+            w.set(e, n),
+            b.add(e),
+            !0
+          );
+        },
+        j = (e, n) => {
+          if (!Oar(e) || !y.get(r.instance_id)?.has(e.id)) return;
+          let p = {
+            matcher: e.matcher,
+            hooks: [
+              {
+                type: "callback",
+                timeout: n,
+                callback: async () => (
+                  o.telemetry.templateStandInBlocked?.({ template: e.id }),
+                  {
+                    decision: "block",
+                    reason: `cloud template ${e.id} could not be installed on this worker; matching calls are blocked until it is (register again to retry)`,
+                  }
+                ),
+              },
+            ],
+          };
+          H.set(p, e.id),
+            (f[e.event] = [...(f[e.event] ?? []), p]),
+            w.set(e.id, { event: e.event, matcher: p }),
+            b.add(e.id);
+        },
+        G = new Map(r.templates.map((e) => [e.template, e]));
+      for (let e of G.values()) {
+        let n = o.templates.template(e.template),
+          p = ne(n, e),
+          C = p === "awaiting_upload" ? o.templates.bytesFor(e.digest) : void 0;
+        if (n === void 0 || C === void 0) {
+          if (
+            (k.set(e.template, { template: e.template, status: p }), !M(e.template) && n !== void 0)
+          )
+            j(n, ee(e.timeout_s));
+          continue;
+        }
+        let I = ee(e.timeout_s);
+        if ((await o.templateRunner.resolveInterpreter()) === null) {
+          if (
+            (k.set(e.template, { template: e.template, status: "interpreter_unavailable" }),
+            !M(e.template))
+          )
+            j(n, I);
+          continue;
+        }
+        let L;
+        try {
+          if (((L = await ue(o.templateRunner.prepare(n, e.digest, C, I), re)), L === void 0))
+            throw Error("template prepare timed out");
+        } catch (N) {
+          if (
+            (t(
+              `[deviceHooks] template ${e.template} install failed: ${N instanceof Error ? N.message : String(N)}`,
+              { level: "error" },
+            ),
+            k.set(e.template, { template: e.template, status: "install_failed" }),
+            !M(e.template))
+          )
+            j(n, I);
+          continue;
+        }
+        let B = { matcher: n.matcher, hooks: [{ type: "callback", timeout: I, callback: L }] };
+        H.set(B, n.id),
+          (f[n.event] = [...(f[n.event] ?? []), B]),
+          w.set(n.id, { event: n.event, matcher: B }),
+          k.set(e.template, { template: e.template, status: "installed" });
+      }
+      let E = [...k.values()];
+      if (S())
+        return (
+          D(),
+          o.telemetry.register({
+            outcome: "disabled_policy",
+            accepted: 0,
+            ignored: 0,
+            templatesAwaitingUpload: 0,
+            templatesRefused: 0,
+            flagWaitMs: s.flagWaitMs,
+            sharedFlagRead: s.sharedFlagRead,
+          }),
+          { kind: "error", error: "hook_forwarding_disabled: policy" }
+        );
+      let z = r.lease_s ?? oe,
+        X = o.now() + z * 1000,
+        v = {
+          instanceId: r.instance_id,
+          displayName: da(r.display_name ?? "", { maxCodeUnits: Hoe }) || r.instance_id,
+          epoch: o.workerEpoch,
+          leaseExpiresAt: X,
+          entries: _,
+          templates: [...G.values()].flatMap((e) => {
+            let n = k.get(e.template)?.status,
+              p = b.has(e.template) ? (w.get(e.template)?.event ?? e.event) : e.event;
+            return (n === "awaiting_upload" || n === "installed" || b.has(e.template)) && PRe(p)
+              ? [
+                  {
+                    template: e.template,
+                    digest: e.digest,
+                    event: p,
+                    ...(e.timeout_s !== void 0 && { timeoutS: e.timeout_s }),
+                  },
+                ]
+              : [];
+          }),
+        };
+      if (v.entries.length === 0 && v.templates.length === 0) return d(h, E);
+      let { replaced: F, awaySince: Y } = o.registry.replaceOwner(v);
+      if (F !== void 0) o.forwarder.removeForOwner(F), o.templateRunner.remove(F), R.delete(F);
+      o.forwarder.installForOwner(v),
+        o.templateRunner.install(v.instanceId, f, (e, n) => H.get(n) ?? "template"),
+        R.set(v.instanceId, w);
+      let V = y.get(v.instanceId) ?? new Set();
+      for (let e of k.values()) if (e.status === "installed") V.add(e.template);
+      y.set(v.instanceId, V);
+      let J = U(E, (e) => e.status === "awaiting_upload"),
+        Q = U(E, (e) => e.status === "installed");
+      return (
+        o.telemetry.register({
+          outcome: "accepted",
+          accepted: _.length,
+          ignored: h.length,
+          templatesAwaitingUpload: J,
+          templatesInstalled: Q,
+          templatesRefused: E.length - J - Q,
+          flagWaitMs: s.flagWaitMs,
+          sharedFlagRead: s.sharedFlagRead,
+        }),
+        {
+          kind: "success",
+          response: {
+            status: "registered",
+            ...m,
+            lease_s: z,
+            lease_expires_at: new Date(X).toISOString(),
+            accepted: _.length,
+            ignored: h.length,
+            ...(h.length > 0 && { ignored_ids: h.slice(0, 128) }),
+            templates: E,
+            ...(F !== void 0 && { replaced_owner: F }),
+            ...(Y !== void 0 && { away_since: new Date(Y).toISOString() }),
+          },
+        }
+      );
+    },
+    T = 400000,
+    q = async (i) => {
+      let s = (m, d = "unknown", _ = 0) =>
+        o.telemetry.upload({ outcome: m, template: d, bytes: _ });
+      if (ts(i).length > T)
+        return (
+          s("invalid"), { kind: "error", error: "invalid_upload: request larger than 400 KB" }
+        );
+      let r = Vti().safeParse(i.request);
+      if (!r.success)
+        return (
+          s("invalid"),
+          {
+            kind: "error",
+            error: `invalid_upload: ${da(r.error.issues[0]?.message ?? "malformed", { maxCodeUnits: Z })}`,
+          }
+        );
+      let l = r.data;
+      if (l.worker_epoch !== void 0 && l.worker_epoch !== o.workerEpoch)
+        return (
+          s("stale_epoch", l.template),
+          { kind: "error", error: `stale_worker_epoch: worker epoch is ${o.workerEpoch}` }
+        );
+      let g = await A();
+      if (!g.ok) return (s(g.outcome, l.template), { kind: "error", error: g.error });
+      let c = o.templates.accept({
+        template: l.template,
+        digest: l.digest,
+        contentBase64: l.content_base64,
+      });
+      if (!c.ok) return (s(c.kind, l.template), { kind: "error", error: c.error });
+      return (
+        s(c.status, c.template.id, c.bytes),
+        {
+          kind: "success",
+          response: { template: c.template.id, digest: l.digest, status: c.status },
+        }
+      );
+    };
+  return {
+    async handle(i) {
+      switch (i.request.subtype) {
+        case "register_device_hooks":
+          return x(i);
+        case "upload_device_hook_template":
+          return q(i);
+        default:
+          return {
+            kind: "error",
+            error: `Unsupported control request subtype: ${i.request.subtype}`,
+          };
+      }
+    },
+  };
+}
+function se(o) {
+  return o !== void 0 && Number.isInteger(o) && o >= 1 ? o : 1;
+}
+async function ve(o) {
+  let [
+      { isRestrictedToPluginOnly: u },
+      { isCustomizationDisabled: y },
+      { shouldHoldDeviceHooksByPolicy: R, shouldDisableAllHooksIncludingManaged: S },
+      { isAccountGateServed: D, isViolinAmatiEnabled: O },
+      { getToolServingFlagAnsweredOff: A, isToolServingEnabled: P },
+      { holdsPartialFlagAnswer: x, refreshGrowthBookFeatures: T },
+      { createDeviceHookRegistry: q, productionRegistryTimer: i },
+      { createDeviceHookForwarder: s, productionForwarderTimer: r },
+      { createDeviceHookTemplateStore: l },
+      { productionDeviceHookTemplateRunner: g, telemetryTemplateId: c },
+      { logEvent: m },
+      { fromEnum: d },
+      { logFeatureBad: _, logFeatureOk: h, logFeatureSad: W },
+    ] = await Promise.all([
+      import("/$bunfs/root/chunk-xtdpg274.js"),
+      import("/$bunfs/root/chunk-nmb6tt6m.js"),
+      import("/$bunfs/root/chunk-0qgev0qy.js"),
+      import("/$bunfs/root/chunk-vphjcpmd.js"),
+      import("/$bunfs/root/chunk-45na9nby.js"),
+      import("/$bunfs/root/chunk-3jsk2z4y.js"),
+      import("/$bunfs/root/chunk-xq976rw8.js"),
+      import("/$bunfs/root/chunk-zsev9znj.js"),
+      import("/$bunfs/root/chunk-qp1trabm.js"),
+      import("/$bunfs/root/chunk-ep6791k9.js"),
+      import("/$bunfs/root/chunk-x7x9mdcq.js"),
+      import("/$bunfs/root/chunk-fg03pewd.js"),
+      import("/$bunfs/root/chunk-hc4xe4bz.js"),
+    ]),
+    f = q({
+      now: Date.now,
+      setTimer: i,
+      onLeaseExpired: () => m("tengu_device_hooks_lease_expired", {}),
+    }),
+    H = s({
+      registry: f,
+      sender: o.sender,
+      toolAliases: o.toolAliases,
+      now: Date.now,
+      setTimer: r,
+      telemetry: {
+        forwarded: (a) =>
+          m("tengu_device_hook_forwarded", {
+            event: d(a.event),
+            outcome: d(a.outcome),
+            fields_dropped: a.fieldsDropped,
+            blocked: a.blocked,
+            rtt_ms: a.rttMs,
+            error_replies_ignored: a.errorRepliesIgnored,
+            malformed_replies_ignored: a.malformedRepliesIgnored,
+          }),
+      },
+    }),
+    k = {
+      policy: {
+        pluginOnly: () => u("hooks"),
+        customizationDisabled: () => y("hooks"),
+        managedOnly: R,
+        allDisabled: S,
+      },
+      readAccountFlags: async () => {
+        let [a, w] = await Promise.all([P({ cloudClient: !0 }), O()]);
+        if (a && w) {
+          if (!Iar()) return !0;
+          return (m("tengu_device_hooks_shelved", { side: d("worker") }), !1);
+        }
+        let M =
+          A({ cloudClient: !0 }) ?? (!w && D("tengu_violin_amati") ? "tengu_violin_amati" : void 0);
+        if (M === void 0) {
+          if (!x()) T().catch(() => {});
+          throw Error("account flags not served yet");
+        }
+        return (m("tengu_device_hooks_account_flag_off", { flag: d(M) }), !1);
+      },
+      flagWaitCapMs: 5000,
+      now: Date.now,
+      workerEpoch: se(o.workerEpoch),
+      projectRoot: o.projectRoot,
+      cwd: o.cwd,
+      registry: f,
+      forwarder: H,
+      templates: l(),
+      templateRunner: K()
+        ? {
+            resolveInterpreter: async () => null,
+            prepare: async () => {
+              throw Error("no device hook templates in a diskless session");
+            },
+            install: () => {},
+            remove: () => {},
+          }
+        : g(o.projectRoot),
+      telemetry: {
+        templateStandInBlocked: (a) =>
+          m("tengu_device_hook_template_run", {
+            template: d(c(a.template)),
+            outcome: d("stand_in_blocked"),
+            duration_ms: 0,
+          }),
+        upload: (a) =>
+          m("tengu_device_hook_template_upload", {
+            outcome: d(a.outcome),
+            template: d(c(a.template)),
+            bytes: a.bytes,
+          }),
+        register: (a) => {
+          if (
+            (m("tengu_device_hooks_register", {
+              outcome: d(a.outcome),
+              accepted: a.accepted,
+              ignored: a.ignored,
+              templates_awaiting_upload: a.templatesAwaitingUpload,
+              templates_installed: a.templatesInstalled ?? 0,
+              templates_refused: a.templatesRefused,
+              flag_wait_ms: a.flagWaitMs,
+              shared_flag_read: a.sharedFlagRead,
+            }),
+            a.outcome === "accepted" || a.outcome === "unregistered")
+          )
+            h("device_hooks_register", { accepted: a.accepted });
+          else if (a.outcome === "not_ready") W("device_hooks_register", a.outcome);
+          else _("device_hooks_register", a.outcome);
+        },
+      },
+    },
+    b = Date.now();
+  return {
+    ...k,
+    readAccountFlags: () => {
+      let a = Date.now();
+      if (a - b >= ae) (b = a), T().catch(() => {});
+      return k.readAccountFlags();
+    },
+  };
+}
+export { we as createDeviceHooksWorker, ve as productionDeviceHooksWorkerDeps };

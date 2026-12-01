@@ -1,0 +1,220 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { p } from "/$bunfs/root/chunk-8q86f8bc.js";
+import { $e, A } from "/$bunfs/root/chunk-xjthbgqx.js";
+import { lt } from "/$bunfs/root/chunk-jw4k3cmf.js";
+import { l } from "/$bunfs/root/chunk-z5temhpa.js";
+import { c, m, a } from "/$bunfs/root/chunk-a897rq0n.js";
+import { mh } from "/$bunfs/root/chunk-vsyqv80r.js";
+import { HYe, IJt, qzr, WGe, jxe, CQl, RQl } from "/$bunfs/root/chunk-2gz3wrwr.js";
+import { Nxo } from "/$bunfs/root/chunk-grkv13wm.js";
+import { VZn, Nwt } from "/$bunfs/root/chunk-hftskd6q.js";
+var cRs = "This server could not be checked against your organization's connector settings";
+function oEl(e) {
+  return Hxo(e) !== void 0;
+}
+function Hxo(e) {
+  return [Nwt, cRs].find((n) => e.includes(n));
+}
+class w extends A {}
+function F1e(e) {
+  return e instanceof w;
+}
+function F(e) {
+  return VZn(String(e))?.replace(/\.(?=$|:\d+$)/, "");
+}
+function Eji(e, n, o = () => !1) {
+  let t = F(n ?? ""),
+    i;
+  return async (r, R) => {
+    if (i !== void 0 && !o(r, R)) {
+      let s = F(r);
+      if (t === void 0 || s === void 0 || s === t) throw i;
+      return await e(r, R);
+    }
+    i = void 0;
+    try {
+      return await e(r, R);
+    } catch (s) {
+      if (F1e(s)) i = s;
+      throw s;
+    }
+  };
+}
+var U = 20,
+  v = [
+    "Content-Encoding",
+    "Content-Language",
+    "Content-Location",
+    "Content-Type",
+    "Content-Length",
+  ],
+  D = ["Authorization", "Cookie", "Host", "Proxy-Authorization"];
+function M(e) {
+  switch (e) {
+    case "off":
+    case "count_only":
+    case "on":
+      return e;
+    case "fault":
+    case "unattributed":
+      return "off";
+    default:
+      return "off";
+  }
+}
+function x(e, n, o) {
+  let t = o === "unreadable" ? "check_failed" : "blocked";
+  try {
+    let i = lt().connectorBlockHopsCounted,
+      r = `${t} ${n} ${e.entry}`;
+    if (t === "blocked" && n === "on") lt().connectorBlockHopsRefused.add(e.entry);
+    if (i.has(r)) return;
+    if ((i.add(r), o === "unreadable" && n === "on"))
+      m("mcp_plugin_connector_hop", t, { mode: p(n) });
+    else if (o === "unreadable") a("mcp_plugin_connector_hop", t, { mode: p(n) });
+    else
+      c("mcp_plugin_connector_hop", { mode: p(n), reason: p(o) }),
+        l("tengu_mcp_plugin_connector_hop", { mode: p(n), reason: p(o) });
+  } catch {}
+}
+function q(e, n, o) {
+  let t;
+  try {
+    if (((t = IJt([e])), n === "count_only" && t !== void 0 && t !== "unreadable")) {
+      let i = IJt([o.entry]);
+      if (i !== void 0 && i !== "unreadable") return !1;
+    }
+    if (qzr(t)) t = "unreadable";
+  } catch {
+    t = "unreadable";
+  }
+  if (t === void 0) return !1;
+  if ((x(o, n, t), t === "unreadable" && n === "on")) O("check_failed");
+  return t !== "unreadable";
+}
+function O(e) {
+  if (e === "blocked")
+    throw Object.assign(new w(Nwt, "MCP request refused: connector block"), {
+      code: "POLICY_BLOCKED",
+    });
+  if (e === "check_failed") throw new w(cRs, "MCP request refused: connector check failed");
+}
+function H(e) {
+  if (!jxe(e) || (e.type !== "sse" && e.type !== "http")) return;
+  return { entry: e.url ?? "" };
+}
+function B(e) {
+  try {
+    let n = HYe() ? WGe() : "off";
+    return M(n);
+  } catch {
+    return (x(e, "off", "unreadable"), "off");
+  }
+}
+function b(e, n, o) {
+  if (n !== "off" && q(e, n, o) && n === "on") O("blocked");
+}
+function uRs(e) {
+  let n = H(e);
+  if (n === void 0) return;
+  return (o) => b(o, B(n), n);
+}
+function IEr(e, n = !1) {
+  if (!lt().connectorBlockHopsRefused[n ? "has" : "delete"](e.url ?? "")) return;
+  let o = H(e);
+  return o !== void 0 && B(o) === "on" ? Nwt : void 0;
+}
+function MEr(e, n, o, t = () => !1, i) {
+  let r = H(e);
+  if (r === void 0) return;
+  let R = URL.parse(r.entry)?.href,
+    s = (h) => {
+      try {
+        return URL.parse(h)?.href === R ? void 0 : o?.(h);
+      } catch {
+        return "check_failed";
+      }
+    };
+  return async (h, g) => {
+    let C = B(r),
+      P = (d, E) => {
+        if (
+          (((g?.method ?? "GET").toUpperCase() === "GET" && d.ok) ||
+            d.headers.get("Content-Type")?.toLowerCase().includes("text/event-stream")) &&
+          i !== void 0 &&
+          t(h, g)
+        )
+          RQl(i, r.entry, E);
+      };
+    if (C !== "on") {
+      if ((b(String(h), C, r), C === "count_only")) s(String(h));
+      let d = await n(h, g);
+      if ((b(d.url, C, r), C === "count_only")) s(d.url);
+      return (P(d, d.url), d);
+    }
+    let f = new URL(h),
+      _ = { ...g, redirect: g?.redirect === "error" ? "error" : "manual" };
+    for (let d = 0; ; d++) {
+      b(f.href, C, r);
+      let E = s(f.href);
+      if (E === "blocked") lt().connectorBlockHopsRefused.add(r.entry);
+      O(E);
+      let k;
+      try {
+        k = await n(f, _);
+      } catch (u) {
+        if (d === 0 || $e(u) || (u instanceof Error && u.name === "TimeoutError")) throw u;
+        let L = mh(u)?.code;
+        throw Object.assign(
+          TypeError("The address that the server redirected to failed"),
+          L === void 0
+            ? {}
+            : {
+                code: L,
+                ...(u instanceof Error &&
+                  "status" in u &&
+                  typeof u.status === "number" && { status: u.status }),
+                cause: new A(L, "The errno of a redirect that failed"),
+              },
+        );
+      }
+      let I = [301, 302, 303, 307, 308].includes(k.status) ? k.headers.get("Location") : null;
+      if (!I || g?.redirect === "manual") {
+        if (d > 0) Object.defineProperty(k, "redirected", { value: !0 });
+        return (P(k, f.href), k);
+      }
+      await k.body?.cancel().catch(() => {});
+      let y = URL.parse(I, f);
+      if (d === U || y === null || (y.protocol !== "http:" && y.protocol !== "https:"))
+        throw TypeError("The server sent a redirect that cannot be followed");
+      let T = new Headers(_.headers),
+        S = _.method?.toUpperCase() ?? "GET";
+      if (
+        k.status === 303
+          ? S !== "GET" && S !== "HEAD"
+          : (k.status === 301 || k.status === 302) && S === "POST"
+      ) {
+        (_.method = "GET"), (_.body = void 0);
+        for (let u of v) T.delete(u);
+      }
+      if (y.origin !== f.origin) for (let u of D) T.delete(u);
+      (y.username = y.origin === f.origin ? f.username : ""),
+        (y.password = y.origin === f.origin ? f.password : ""),
+        (_.headers = T),
+        (f = y);
+    }
+  };
+}
+function rEl(e, n, o) {
+  let t = URL.parse(e.url ?? "")?.href,
+    i = (h, g) => (g?.body === void 0 || g.body === null ? String(h) === t : Nxo(g)),
+    r = { taken: new Set() },
+    R = MEr(e, n, o, i, r);
+  if (R === void 0) return;
+  let s = Eji(R, e.url, i);
+  return (CQl(s, r), s);
+}
+export { cRs, oEl, Hxo, F1e, Eji, uRs, IEr, MEr, rEl };

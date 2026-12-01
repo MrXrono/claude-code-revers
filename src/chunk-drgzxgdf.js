@@ -1,0 +1,249 @@
+// @bun @bytecode
+// (c) Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here: https://code.claude.com/docs/en/legal-and-compliance.
+
+// Version: 2.1.333
+import { P, ne } from "/$bunfs/root/chunk-09sg9z2y.js";
+import { Yrs } from "/$bunfs/root/chunk-9vsf23pf.js";
+import { uV } from "/$bunfs/root/chunk-h4qcvbmg.js";
+import { ie } from "/$bunfs/root/chunk-km97xqf9.js";
+import { tR } from "/$bunfs/root/chunk-t4e3ct0t.js";
+import { Us, Znn, eon } from "/$bunfs/root/chunk-jcvt2azr.js";
+import { mge } from "/$bunfs/root/chunk-59ea3dz5.js";
+import { e9, t7n, I8t } from "/$bunfs/root/chunk-x1s1f3cm.js";
+import { bFo, k1l } from "/$bunfs/root/chunk-j2eckxh2.js";
+var _pn = {
+  unreachable_elevated: {
+    denyReason: "target is an elevated-security session unreachable from a cloud session",
+    errorClass: "bridge_auth",
+  },
+  recipient_gate_off: {
+    denyReason: "target session reports it cannot receive cross-session messages",
+    errorClass: "recipient_gate_off",
+  },
+};
+function kPt(e, s, n) {
+  let { kind: o, sessionId: i, label: r } = s,
+    t;
+  if (o === "unknown") t = bFo(e, i, r, n);
+  else if (o === "remote-control") {
+    let { isRemoteControlPeerUnreachableFromHere: u, formatUnreachableElevatedRefusal: m } =
+      import.meta.require("/$bunfs/root/chunk-8vyq22aw.js");
+    if (u()) t = bFo(e, i, r, n) ?? m(r);
+  }
+  if (t) return { reason: "unreachable_elevated", message: t };
+  let a = k1l(e, i, r);
+  return a ? { reason: "recipient_gate_off", message: a } : void 0;
+}
+function sPi(e) {
+  if (e.reason !== "denied") return "handler_rewrite";
+  if (e.decisionReason?.type === "other") {
+    for (let { denyReason: s, errorClass: n } of Object.values(_pn))
+      if (e.decisionReason.reason === s) return n;
+  }
+  return "permission_denied";
+}
+function Spn(e, s, n) {
+  let o = Us(s);
+  e((i) => {
+    let r = Object.hasOwn(i.sendMessagePins, o) ? i.sendMessagePins[o] : void 0,
+      t =
+        r !== void 0 &&
+        eon(r.id) &&
+        !eon(n.id) &&
+        (n.claimedSessionIds ?? []).some((a) => Znn(a) === r.id)
+          ? r.id
+          : n.id;
+    return r?.id === t && r.sock === n.sock
+      ? i
+      : {
+          ...i,
+          sendMessagePins: {
+            ...i.sendMessagePins,
+            [o]: {
+              id: t,
+              name: s,
+              ref: I8t(n.kind, t),
+              ...(n.sock !== void 0 && { sock: n.sock }),
+            },
+          },
+        };
+  });
+}
+var wpn =
+  "Note: messaging a new session for the first time under a previously used name (was it restarted?)";
+function uhr(e, s) {
+  return `
+A session on this machine now named '${s}' reports '${e}' as one of its former names \u2014 if that is the session you meant, it goes by '${s}' now (a rename, not a stop).`;
+}
+function fhr(e, s) {
+  return t7n(e9(e)?.name ?? e) === null || !mge()
+    ? ""
+    : `
+No session is found by the name you sent to: it could be mistaken for another session's "name [session id]". If it is a listed session's title, run ${s}, find the row whose "titled" part matches (it prints brackets and quotation marks differently, cuts a long id to "\u2026", and hides a title that still holds an id), and send to the name and [ref] that the row starts with.`;
+}
+function tcl(e) {
+  return ` A session now named '${e}' reports it as a former name (renamed).`;
+}
+var iPi =
+    "Note: another live session record on this machine currently claims this session's identity (the same conversation open in two places, or a record impersonating it). This went to the socket confirmed earlier in this conversation; if that is unexpected, check with the user before sending it anything sensitive.",
+  aPi =
+    "Note: this session has restarted since this conversation last reached it (same session, new process). If you were not expecting that, check with the user before sending it anything sensitive.",
+  RVt = "another Claude session on this machine";
+function dvo(e, s, n) {
+  if (e === void 0) return { message: "", display: "" };
+  let o = (s && tR(s)) || "an agent in this session";
+  return n.oneWay
+    ? {
+        message: "; sent under this session's address, not this agent's",
+        display: ` (sent by ${o}, under this session's name)`,
+      }
+    : {
+        message:
+          "; sent under this session's address: any reply will be delivered to this session's main conversation, not to this agent",
+        display: ` (sent by ${o}; replies go to the main conversation)`,
+      };
+}
+function phr(e) {
+  return e === "cloud"
+    ? "a Claude session running in the cloud"
+    : "a Claude session on another machine, over Remote Control";
+}
+var cSs =
+    "; accepted by the server for that session, but delivery is not confirmed: no recent listing here shows that it can receive cross-session messages, and an older version cannot",
+  h = " (accepted by the server; delivery not confirmed)",
+  f =
+    "; in that session's inbox, not yet read by its Claude \u2014 a [Cross-session delivery notice] follows if that session holds it (usually a different permission mode) or refuses it",
+  p =
+    "; in that session's inbox, not yet read by its Claude \u2014 that session may hold it (usually a different permission mode) or refuse it, and with no inbox bound here nothing reports back, so never treat silence as agreement";
+function lPi(e) {
+  return e ? f : p;
+}
+var dPi =
+    "; not confirmed read \u2014 that session may hold it (usually a different permission mode) or refuse it, and this route reports nothing back",
+  cPi = " (that session's settings decide delivery; no read receipt)";
+function cvo(e) {
+  return e
+    ? {
+        message:
+          "; stored for that session, not confirmed read. If it reports within about 10 minutes that it held, refused or dropped the message, a [Cross-session delivery notice] follows. An older version may drop it and report nothing, so silence does not mean agreement",
+        display: " (a notice follows if that session reports holding, refusing or dropping it)",
+      }
+    : { message: dPi, display: cPi };
+}
+function uPi(e) {
+  return e ? { message: cSs, display: h } : { message: "", display: "" };
+}
+function BGn(e) {
+  return `${e.alsoListedRemotely ? "; it is also connected via Remote Control" : ""}${e.remoteNamesakeClaimedLocally ? `; a Remote Control or cloud session also named '${e.displayName}' is registered to a session on this machine` : ""}${e.searchTruncated ? d : ""}`;
+}
+function uSs(e, s, n = "live session", o = "delivery") {
+  return l(
+    e,
+    `. ${o === "subscription" ? "The subscription" : "This"} went to the one this conversation confirmed; to switch, re-send with that ${n === "agent" ? "agent" : "session"}'s 'name [ref]'${s}.`,
+    n,
+  );
+}
+function fSs(e, s = "live session", n = "delivery") {
+  return l(
+    e,
+    `; ${n === "subscription" ? "the subscription" : "this"} went to the one confirmed earlier in this conversation.`,
+    s,
+  );
+}
+function l(e, s, n) {
+  let o = e.previouslyPinned
+      ? `
+${wpn}`
+      : e.restartedSincePin
+        ? `
+${aPi}`
+        : e.identityContested
+          ? `
+${iPi}`
+          : "",
+    i = e.sameNamedSiblings
+      ? `
+Note: ${e.sameNamedSiblings} other ${P(e.sameNamedSiblings, `${n} is`, `${n}s are`)} also named '${e.displayName}'${s}`
+      : "";
+  return `${o}${i}`;
+}
+function mhr(e) {
+  return `${e.offline ? g : ""}${e.remoteNamesakeClaimedLocally ? `; another session also named '${e.displayName}' is registered to a session on this machine` : ""}${e.searchTruncated ? d : ""}`;
+}
+var g = "; it is offline right now \u2014 delivery is queued until that machine reconnects";
+function fPi(e) {
+  return e.localUnavailable && !e.bridgeUnavailable && !e.cloudUnavailable
+    ? "the sessions on this machine could not be listed just now"
+    : e.localUnavailable
+      ? "this machine's and your account's other sessions could not all be checked just now"
+      : "your account's other sessions could not be checked just now";
+}
+function pPi(e) {
+  return `A session on this machine now claims to be '${e}', which was confirmed earlier as a session elsewhere`;
+}
+var d =
+    "; your session list could not be checked completely, so a same-named session beyond what was searched would not have been seen",
+  jGn = `
+Your session list could not be checked completely, so a session by that name may exist beyond what was searched.`,
+  mPi = "your session list could not be checked completely";
+var c = { recipient: 120, files: 300, message: 300, summary: 120 },
+  y = 200000,
+  b = 40,
+  R = /[\p{DI}\p{Cf}\p{Co}\p{Cn}\p{Cs}]+/gu,
+  _ = /^[\uFE0E\uFE0F\u200C\u200D]{1,2}$/,
+  E = /[\u1100-\u1112][\u1161-\u1175][\u11A8-\u11C2]?/g;
+function xVt(e, s) {
+  let n = e === "recipient" || e === "files",
+    o = uV(
+      ne(s, y)
+        .replace(E, (t) => t.normalize("NFC"))
+        .replace(R, (t) => (!n && _.test(t) ? "" : "\uFFFD")),
+    )
+      .replace(/[\s\u2800\u{1D159}\u{13441}\u{13442}]+/gu, " ")
+      .replace(/[^\p{M} -~]/gu, (t) => (ie(t) === 0 ? "\uFFFD" : t))
+      .replace(/(^|[ \uFFFD])\p{M}+/gu, "$1\uFFFD")
+      .replace(/\p{M}{5,}/gu, "\uFFFD")
+      .replace(/\uFFFD[\uFFFD ]*\uFFFD/g, "\uFFFD")
+      .replaceAll("\u2026 [+", "\u2026 (+")
+      .replace(Yrs, (t) => (/['\u2018\u2019]/.test(t) ? "'" : '"'))
+      .trim(),
+    i = "",
+    r = 0;
+  for (let t of ne(o, c[e] * 2)) {
+    if (((r += ie(t)), r > c[e])) break;
+    i += t;
+  }
+  return i === o && s.length - o.length <= b
+    ? `\u201C${i}\u201D`
+    : `\u201C${i}\u201D [${i.length} of ${s.length.toLocaleString("en-US")} characters shown]`;
+}
+export {
+  _pn,
+  kPt,
+  sPi,
+  Spn,
+  wpn,
+  uhr,
+  fhr,
+  tcl,
+  iPi,
+  aPi,
+  RVt,
+  dvo,
+  phr,
+  cSs,
+  lPi,
+  dPi,
+  cPi,
+  cvo,
+  uPi,
+  BGn,
+  uSs,
+  fSs,
+  mhr,
+  fPi,
+  pPi,
+  jGn,
+  mPi,
+  xVt,
+};
